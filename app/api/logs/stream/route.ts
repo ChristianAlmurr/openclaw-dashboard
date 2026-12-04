@@ -25,6 +25,11 @@ export async function GET(request: Request) {
         return
       }
 
+      // 'error' and 'close' both fire when the CLI is missing: writing to a closed stream throws.
+      let closed = false
+      const send = (chunk: Uint8Array) => { if (!closed) try { controller.enqueue(chunk) } catch { closed = true } }
+      const close = () => { if (!closed) { closed = true; try { controller.close() } catch { /* already closed */ } } }
+
       let buffer = ''
 
       child.stdout?.on('data', (chunk: Buffer) => {
@@ -33,29 +38,29 @@ export async function GET(request: Request) {
         buffer = lines.pop() || ''
         for (const line of lines) {
           if (!line.trim()) continue
-          controller.enqueue(encoder.encode(`data: ${line}\n\n`))
+          send(encoder.encode(`data: ${line}\n\n`))
         }
       })
 
       child.stderr?.on('data', (chunk: Buffer) => {
         const msg = chunk.toString().trim()
         if (msg) {
-          controller.enqueue(encoder.encode(`event: error\ndata: ${JSON.stringify({ error: msg })}\n\n`))
+          send(encoder.encode(`event: error\ndata: ${JSON.stringify({ error: msg })}\n\n`))
         }
       })
 
       child.on('error', (err) => {
-        controller.enqueue(encoder.encode(`event: error\ndata: ${JSON.stringify({ error: err.message })}\n\n`))
+        send(encoder.encode(`event: error\ndata: ${JSON.stringify({ error: err.message })}\n\n`))
         cleanup()
-        controller.close()
+        close()
       })
 
       child.on('close', (code) => {
         if (code !== null && code !== 0) {
-          controller.enqueue(encoder.encode(`event: error\ndata: ${JSON.stringify({ error: `Process exited with code ${code}` })}\n\n`))
+          send(encoder.encode(`event: error\ndata: ${JSON.stringify({ error: `Process exited with code ${code}` })}\n\n`))
         }
         cleanup()
-        controller.close()
+        close()
       })
 
       // Heartbeat to prevent proxy timeouts
