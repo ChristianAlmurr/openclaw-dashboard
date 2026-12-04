@@ -35,6 +35,8 @@ function sleep(ms: number): Promise<void> {
  * Read the Claude Code OAuth token from the macOS Keychain.
  */
 export function getKeychainToken(): string | null {
+  // Opt-in: reading another tool's credential and calling its API must be your choice.
+  if (process.env.CLAUDE_USAGE !== '1') return null
   try {
     const raw = execSync(
       'security find-generic-password -s "Claude Code-credentials" -w',

@@ -5,7 +5,7 @@ import { gatewayBaseUrl } from '@/lib/env'
 
 const openai = new OpenAI({
   baseURL: gatewayBaseUrl(),
-  apiKey: process.env.OPENCLAW_GATEWAY_TOKEN,
+  apiKey: process.env.OPENCLAW_GATEWAY_TOKEN || 'no-token', // the client throws on an empty key
 })
 
 export async function POST(request: Request) {

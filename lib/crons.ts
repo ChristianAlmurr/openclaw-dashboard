@@ -141,6 +141,8 @@ async function _getCronsUncached(): Promise<CronJob[]> {
       }
     })
   } catch (err) {
+    // 127 = the shell could not find the openclaw CLI: nothing is scheduled yet.
+    if ((err as { status?: number }).status === 127) return []
     throw new Error(
       `Failed to fetch cron jobs: ${err instanceof Error ? err.message : String(err)}`
     )

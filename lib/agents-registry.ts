@@ -1,3 +1,4 @@
+import { requireEnv } from '@/lib/env'
 import { readFileSync, existsSync, readdirSync } from 'fs'
 import { execSync } from 'child_process'
 import { join, basename, resolve } from 'path'
@@ -679,8 +680,8 @@ export function loadRegistry(): AgentEntry[] {
 }
 
 function _loadRegistryUncached(): AgentEntry[] {
-  const workspacePath = process.env.WORKSPACE_PATH
-  const openclawBin = process.env.OPENCLAW_BIN
+  const workspacePath = requireEnv('WORKSPACE_PATH')
+  const openclawBin = requireEnv('OPENCLAW_BIN')
 
   if (workspacePath) {
     // 1. User-provided override

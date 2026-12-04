@@ -46,7 +46,7 @@ export async function GET(
 
   // Check CLI agents
   if (!agentWorkspace) {
-    const openclawBin = process.env.OPENCLAW_BIN
+    const openclawBin = requireEnv('OPENCLAW_BIN')
     if (openclawBin) {
       const cliAgents = listCliAgents(openclawBin)
       if (cliAgents) {

@@ -1,3 +1,4 @@
+import { requireEnv } from '@/lib/env'
 import { NextResponse } from "next/server"
 import { existsSync, mkdirSync, writeFileSync } from "fs"
 import { join } from "path"
@@ -8,10 +9,7 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  const workspacePath = process.env.WORKSPACE_PATH
-  if (!workspacePath) {
-    return NextResponse.json({ error: "WORKSPACE_PATH not set" }, { status: 500 })
-  }
+  const workspacePath = requireEnv("WORKSPACE_PATH")
 
   const body = await req.json()
 

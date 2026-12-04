@@ -1,22 +1,50 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getMemoryEntries, createMemoryEntry, markMemoryRead, getUnreadCount } from '@/lib/db/queries';
+import { createMemoryEntry, markMemoryRead } from '@/lib/db/queries';
+import { getMemoryFiles, getMemoryConfig, getMemoryStatus, computeMemoryStats } from '@/lib/memory';
+import { computeMemoryHealth } from '@/lib/memory-health';
+import { writeMemoryFile, PathValidationError } from '@/lib/memory-write';
+import { getMem0Config, getMem0Memories } from '@/lib/mem0';
+import { apiErrorResponse } from '@/lib/api-error';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(request: NextRequest) {
+/** Memory files from the workspace, with search config, index status and health checks. */
+export async function GET() {
   try {
-    const { searchParams } = new URL(request.url);
-    const type = searchParams.get('type') || undefined;
-    const search = searchParams.get('search') || undefined;
-    const limit = parseInt(searchParams.get('limit') || '50', 10);
-    const offset = parseInt(searchParams.get('offset') || '0', 10);
+    const files = await getMemoryFiles();
+    const config = getMemoryConfig();
+    const status = getMemoryStatus();
+    const stats = computeMemoryStats(files);
+    const health = computeMemoryHealth(files, config, status, stats);
 
-    const entries = getMemoryEntries({ type, search, limit, offset });
-    const unreadCount = getUnreadCount();
+    // Only contacts mem0 when the OpenClaw mem0 plugin is configured.
+    const mem0Config = getMem0Config();
+    let mem0 = null;
+    if (mem0Config) {
+      const memories = await getMem0Memories();
+      mem0 = { enabled: mem0Config.enabled, userId: mem0Config.userId, memories, count: memories.length };
+    }
 
-    return NextResponse.json({ entries, unreadCount });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message, entries: [], unreadCount: 0 }, { status: 500 });
+    return NextResponse.json({ files, config, status, stats, health, mem0 });
+  } catch (err) {
+    return apiErrorResponse(err, 'Failed to load memory files');
+  }
+}
+
+/** Save an edit to an existing memory file. */
+export async function PUT(request: NextRequest) {
+  try {
+    const { relativePath, content, expectedLastModified } = await request.json();
+    return NextResponse.json(writeMemoryFile(relativePath, content, expectedLastModified));
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException).code;
+    const status =
+      err instanceof PathValidationError || code === 'EINVAL' ? 400
+      : code === 'ENOENT' ? 404
+      : code === 'ECONFLICT' ? 409
+      : code === 'E2BIG' ? 413
+      : 500;
+    return NextResponse.json({ error: err instanceof Error ? err.message : 'Save failed' }, { status });
   }
 }
 

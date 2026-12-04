@@ -92,8 +92,8 @@ export default function HooksPluginsPanel() {
   });
 
   const { data: agents, isLoading: agentsLoading } = useQuery({
-    queryKey: ['agents'],
-    queryFn: () => fetch('/api/agents').then((r) => r.json()),
+    queryKey: ['agents', 'fleet'],
+    queryFn: () => fetch('/api/agents/fleet').then((r) => r.json()),
     refetchInterval: 30_000,
   });
 

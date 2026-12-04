@@ -9,7 +9,7 @@ import { gatewayBaseUrl } from '@/lib/env'
 // Route through the OpenClaw gateway — no separate API key needed
 const openai = new OpenAI({
   baseURL: gatewayBaseUrl(),
-  apiKey: process.env.OPENCLAW_GATEWAY_TOKEN,
+  apiKey: process.env.OPENCLAW_GATEWAY_TOKEN || 'no-token', // the client throws on an empty key
 })
 
 const GATEWAY_TOKEN = process.env.OPENCLAW_GATEWAY_TOKEN || ''

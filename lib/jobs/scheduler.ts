@@ -16,9 +16,7 @@ export function initializeScheduler() {
   // The legacy TS-file-to-DB bridge is no longer needed.
 
   // Schedule daily metrics aggregation to run at 2:00 AM every day
-  cron.schedule('0 2 * * *', runDailyMetricsAggregation, {
-    timezone: "Europe/Amsterdam"
-  });
+  cron.schedule('0 2 * * *', runDailyMetricsAggregation);
 
   console.log('[Scheduler] Daily metrics (02:00) scheduled. Feed writes go directly to DB.');
 

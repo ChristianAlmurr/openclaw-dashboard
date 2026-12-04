@@ -21,7 +21,7 @@ function resolveAgentWorkspace(agentId: string): string | null {
   if (existsSync(direct)) return direct
 
   // 2. CLI lookup — the CLI knows each agent's actual workspace path
-  const openclawBin = process.env.OPENCLAW_BIN
+  const openclawBin = requireEnv('OPENCLAW_BIN')
   if (openclawBin) {
     const cliAgents = listCliAgents(openclawBin)
     if (cliAgents) {
