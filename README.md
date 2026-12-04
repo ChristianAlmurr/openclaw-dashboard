@@ -103,6 +103,8 @@ Full UI for accent color, portal branding (name, subtitle, logo), agent avatars,
 
 ## Screenshots
 
+All agents, jobs, costs and names in these images are invented.
+
 | View | Preview |
 |------|---------|
 | Agent Fleet | ![Fleet](./Screenshots/agent-fleet.png) |
@@ -110,7 +112,6 @@ Full UI for accent color, portal branding (name, subtitle, logo), agent avatars,
 | Settings | ![Settings](./Screenshots/settings.png) |
 | Cron Pipelines | ![Crons](./Screenshots/cron-pipelines.png) |
 | Activity Log | ![Activity](./Screenshots/activity.png) |
-| Security | ![Security](./Screenshots/security.png) |
 
 ---
 
@@ -193,6 +194,7 @@ Copy `.env.local.example` to `.env.local` and configure:
 | `PROJECT_REPO_PATH` | -- | Project repository path (enables task/sprint parsing) |
 | `DATA_DIR` | `~/.openclaw-dashboard` | SQLite database directory |
 | `GITHUB_PAT` | -- | GitHub personal access token for private repos |
+| `CLAUDE_USAGE` | off | Set to `1` to show Claude Code usage (reads your Keychain token and calls api.anthropic.com) |
 
 ---
 
